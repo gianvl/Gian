@@ -1,106 +1,65 @@
-import { DeveloperIllustration } from "./DeveloperIllustration";
-import { SkillBadge } from "./SkillBadge";
-import { useScrollAnimation } from "../hooks/useScrollAnimation";
+import { motion, useTransform, type MotionValue } from "motion/react";
+import { useRef } from "react";
+import { layers } from "../lib/content";
+import { usePinnedProgress } from "../lib/scroll";
 
-const skills = [
-  "React",
-  "TypeScript",
-  "Node.js",
-  "Next.js",
-  "Express",
-  "NestJS",
-  "PostgreSQL",
-  "MongoDB",
-  "Redis",
-  "Tailwind CSS",
-  "AWS",
-  "Docker",
-  "Git",
-  "REST APIs",
-  "Python",
-];
+const statement =
+  "I'm a full stack developer and solutions architect. I take web applications from first concept to production, and design how they connect to the systems around them.".split(
+    " "
+  );
+
+// Share of the pinned scroll spent lighting up the statement.
+const READ_START = 0.04;
+const READ_END = 0.46;
+
+interface WordProps {
+  word: string;
+  index: number;
+  progress: MotionValue<number>;
+}
+
+/** A word that goes from faint to full as the scroll reaches it. */
+function Word({ word, index, progress }: WordProps) {
+  const span = (READ_END - READ_START) / statement.length;
+  const start = READ_START + index * span;
+  const opacity = useTransform(progress, [start, start + span * 2], [0.16, 1]);
+  return <motion.span style={{ opacity }}>{word} </motion.span>;
+}
 
 export function About() {
-  const { isVisible, ref } = useScrollAnimation<HTMLDivElement>();
-
-  const handleScrollToContact = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
-    const element = document.getElementById("contact");
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
-  };
+  const section = useRef<HTMLElement>(null);
+  const progress = usePinnedProgress(section);
+  // The statement clears before the stack opens up beside it (see StackScene).
+  const statementOpacity = useTransform(progress, [0.5, 0.6], [1, 0]);
 
   return (
-    <div
-      ref={ref}
-      className="relative py-16 md:py-24 px-4 sm:px-6 md:px-10 bg-secondary-dark-gray"
+    <section
+      ref={section}
+      id="about"
+      data-chapter="about"
+      className="relative h-[320vh]"
     >
-      {/* Decorative blur glows */}
-      <div className="absolute top-32 right-10 md:top-40 md:right-20 w-48 h-48 md:w-72 md:h-72 bg-primary/15 rounded-full blur-[100px]" />
-      <div className="absolute bottom-32 left-10 md:bottom-40 md:left-20 w-64 h-64 md:w-96 md:h-96 bg-primary/10 rounded-full blur-[120px]" />
-
-      <div className="relative z-10 max-w-5xl mx-auto grid md:grid-cols-2 gap-6 md:gap-8 items-center">
-        <div className="space-y-6 md:space-y-8">
-          <div>
-            <p
-              className={`text-primary text-sm md:text-base font-medium uppercase tracking-wider mb-3 ${
-                isVisible ? "animate-fade-in-up" : "opacity-0"
-              }`}
-            >
-              About Me
-            </p>
-            <h2
-              className={`text-4xl sm:text-5xl md:text-6xl font-bold text-white leading-tight ${
-                isVisible ? "animate-fade-in-up animation-delay-150" : "opacity-0"
-              }`}
-            >
-              Get to know
-              <br />
-              me <span className="text-gradient">better</span>
-            </h2>
-          </div>
-
-          <p
-            className={`text-gray-400 text-base md:text-lg leading-relaxed max-w-xl ${
-              isVisible ? "animate-fade-in-up animation-delay-300" : "opacity-0"
-            }`}
-          >
-            Full stack developer with a focus on building scalable web applications.
-            Experienced in taking projects from initial concept through to deployment and maintenance.
-          </p>
-
-          {/* Skills */}
-          <div
-            className={`flex flex-wrap gap-2 md:gap-3 ${
-              isVisible ? "animate-fade-in-up animation-delay-450" : "opacity-0"
-            }`}
-          >
-            {skills.map((skill) => (
-              <SkillBadge
-                key={skill}
-                name={skill}
-                isVisible={isVisible}
-              />
+      <div className="sticky top-0 flex h-svh flex-col justify-end px-5 pb-16 sm:px-8 lg:justify-center lg:pb-0 lg:pl-[46vw]">
+        <motion.div style={{ opacity: statementOpacity }}>
+          <h2 className="font-mono text-[13px] text-ink-soft">About</h2>
+          <p className="mt-5 text-[7vw] font-medium leading-[1.08] tracking-[-0.03em] sm:text-[5.2vw] lg:text-[3.4vw]">
+            {statement.map((word, index) => (
+              <Word key={index} word={word} index={index} progress={progress} />
             ))}
-          </div>
+          </p>
+        </motion.div>
 
-          <a
-            href="#contact"
-            onClick={handleScrollToContact}
-            className={`inline-block bg-primary hover:bg-[#ff7d2e] text-white font-medium rounded-full transition-all duration-300 hover:scale-105 active:scale-95 px-8 md:px-10 py-3 md:py-4 text-sm md:text-base ${
-              isVisible ? "animate-fade-in-up animation-delay-600" : "opacity-0"
-            }`}
-          >
-            Get In Touch
-          </a>
-        </div>
-
-        <div className="relative flex justify-center md:justify-end">
-          <DeveloperIllustration isVisible={isVisible} />
-        </div>
+        {/* The 3D stack shows this visually; this copy is for assistive tech. */}
+        <dl className="sr-only">
+          {[...layers].reverse().map((layer) => (
+            <div key={layer.area}>
+              <dt>{layer.area}</dt>
+              <dd>{layer.tools.join(", ")}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
-    </div>
+    </section>
   );
 }
 
