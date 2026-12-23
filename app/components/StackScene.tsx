@@ -732,6 +732,10 @@ export default function StackScene() {
     >
       <Canvas
         orthographic
+        // The canvas covers the viewport. It must not take pointer events
+        // (react-three-fiber enables them by default) or it blocks every
+        // link underneath it.
+        style={{ pointerEvents: "none" }}
         dpr={[1, 2]}
         camera={{ zoom: 1, position: [0, 0, 2000], near: 1, far: 6000 }}
         gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
