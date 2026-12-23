@@ -73,7 +73,7 @@ export function Contact() {
           <p className="leading-relaxed text-ink-soft sm:text-lg">
             Email is the best way to reach me. I'm also on{" "}
             <a
-              href="https://www.linkedin.com/in/gian-limbaga-b402ab356/"
+              href="https://www.linkedin.com/in/gian-vince-limbaga-b402ab356/"
               target="_blank"
               rel="noopener noreferrer"
               className="link text-ink"
